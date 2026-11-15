@@ -22,7 +22,12 @@ Git，GNU Make 3.81以上，Java 8以上，RARS v1.6，テキストエディタ�
 <a id="environment"></a>
 ## 4．確認済み環境
 
-macOS 27.2.1（arm64），Git 2.56.1，GNU Make 3.81，Oracle Java 1.8.0_511-b33，RARS 1.6でCLIを確認した．GUIはプロセスの起動まで確認した．Windows x64，GNU/Linux，西8計算機実習室の環境はこの版では未確認である．
+| 環境 | 確認した範囲 |
+| --- | --- |
+| macOS 27.2.1・Apple M4（arm64），Git 2.56.1，GNU Make 3.81，Oracle Java 1.8.0_511-b33，RARS v1.6 | CLIを確認した．RARS GUIはプロセスが起動したところまで確認した．Text Segmentと設定画面は未確認． |
+| Debian GNU/Linux 13.6（x86_64），GNU Make 4.4.1，OpenJDK 21.0.12.1，RARS v1.6 | CLIで例題，未完成課題，隔離した正解・別解，誤実装，異常系，日本語・空白パス，読取り専用HOME，timeout，dump，PIDの後始末を確認した．DebianのGUIは対象外． |
+
+Windows x64と西8計算機実習室のGNU/LinuxはTAによる実機確認を予定している．
 
 <a id="clone"></a>
 ## 5．教材の取得・更新
