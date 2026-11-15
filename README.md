@@ -2,7 +2,7 @@
 
 **目次**
 
-[1．学習目標](#learning) ｜ [2．前後の回との関係](#connection) ｜ [3．必要なツール](#tools) ｜ [4．確認済み環境](#environment) ｜ [5．取得・更新](#clone) ｜ [6．ファイル構成](#files) ｜ [7．編集範囲](#editing) ｜ [8．JavaとRARSの準備](#setup) ｜ [9．環境検査](#check) ｜ [10．例題1](#observe) ｜ [11．例題2](#fields) ｜ [12．例題3](#mini) ｜ [13．課題A](#task-a) ｜ [14．課題B](#task-b) ｜ [15．makeターゲット](#targets) ｜ [16．未完成表示](#unfinished) ｜ [17．レポート用の観察](#report) ｜ [18．トラブルシューティング](#troubleshooting) ｜ [19．出典](#sources)
+[1．学習目標](#learning) ｜ [2．前後の回との関係](#connection) ｜ [3．必要なツール](#tools) ｜ [4．確認済み環境](#environment) ｜ [5．取得・更新](#clone) ｜ [6．ファイル構成](#files) ｜ [7．編集範囲](#editing) ｜ [8．JavaとRARSの準備](#setup) ｜ [9．環境検査](#check) ｜ [10．例題1](#observe) ｜ [11．例題2](#fields) ｜ [12．例題3](#mini) ｜ [13．課題A](#task-a) ｜ [14．課題B](#task-b) ｜ [15．makeターゲット](#targets) ｜ [16．未完成表示](#unfinished) ｜ [17．レポートと提出](#report) ｜ [18．トラブルシューティング](#troubleshooting) ｜ [19．出典](#sources)
 
 <a id="learning"></a>
 ## 1．学習目標
@@ -54,6 +54,7 @@ make help
 | [tests/cases.tsv](tests/cases.tsv) | グループ，検査ID，ソース，入力種別，命令語，期待stdout．`\n` は改行，出力欄の `-` は0バイト |
 | [tests/](tests/) の `*.original.s` | 編集範囲を比較するための配布原本 |
 | [Makefile](Makefile)，[tools/](tools/) | 実行・照合用のスクリプト，環境確認用アセンブリ，RARS同一性確認用の値 |
+| [report/README.md](report/README.md)，[Word雛形](report/ex04-report-template.docx) | 第4回レポートの正式記入ガイドと編集用雛形 |
 | [build/](build/) | 実行ごとの標準出力，診断，dumpなどの一時記録 |
 | [AGENTS.md](AGENTS.md)，[.gitignore](.gitignore)，[.gitattributes](.gitattributes) | 保守およびGit管理用の設定 |
 
@@ -186,14 +187,20 @@ I opcode=19 rd=5 funct3=0 rs1=6 imm=-1
 runnerは成功時に0，未完成や出力不一致で1，環境不良で2を返す．GNU Make自身の終了値はレシピが失敗すると通常2になる．テスト合格は公開した入力での検査結果であり，配点・成績はコードと説明も含めて評価する．
 
 <a id="report"></a>
-## 17．レポート用の観察
+## 17．レポートと提出
 
 1. **課題Aの実画面1枚**．R形式の1命令を「観察R」，負の即値を持つaddiを「観察I」とする．観察用ソースに2命令を書き，Assembleする．Text Segmentの列見出しと，両方のSource・Basic・Codeを1枚に収める．2行のCode値を，課題Aの観察用コピーの対応する入力行へ写す．
 2. **同じ2命令の分解図**．16進8桁のCodeに対してbit 31から0へ横に区切り，範囲・幅・名前・2進値・10進または16進値を示す．各フィールドのシフト量，使用したマスクとその幅，実際の抽出結果を図と照合する．負の即値は12ビットの符号なし値，符号拡張後の32ビット値，符号付き10進値を区別する．
 3. **課題Bの判定図または判定表1件**．5命令とunknownに至る条件を，自分のコードの比較・分岐・ラベルへ対応付ける．観察Iとunknown 1件について，入力語，調べたフィールド，通過条件，実際の出力を順に示す．addiの上位12ビットと判定の関係を説明する．
 4. 5命令での実出力，レジスタ番号や即値を変えた結果，対応外の理由を記録する．本文から図番号・観察名で参照し，PDFでもビット列が読めることを確認する．
 
-スライドで案内されている提出名は `学籍番号_ex04_code.zip` と `学籍番号_ex04_report.pdf`，提出先はScience Tokyo LMSである．Word雛形，ZIPの最終内容，締切は後続の案内を確認する．
+スライドで案内されている提出名は `学籍番号_ex04_code.zip` と `学籍番号_ex04_report.pdf`，提出先はScience Tokyo LMSである．**第4回課題の締切：Science Tokyo LMSで通知**．
+
+[正式記入ガイド](report/README.md)を読み，[Word雛形](report/ex04-report-template.docx)を教材の外へコピーして記入する．A-1～A-4は観察と抽出，B-1～B-3は判定構造と実出力を扱う．例題7件，課題AはR形式とaddiの組を10件，課題Bは25件（全42件）．公開テストの合否に加えて，編集範囲，自分の実装と図・実測の対応，説明の根拠，提出物の構成と判読性を評価する．装飾や指定外の画像枚数は評価しない．
+
+提出用は `tasks/extract_task.s` と `tasks/decode_task.s` で，変更はTODO内だけとする．実装済みの2ファイルを教材外にコピーして観察する．課題Aのコピーでは専用入力 `r_inst`・`i_inst` に観察R・IのCodeを入れる．課題Bのコピーでは `inst_word` に観察Iとunknown例を順に入れる．
+
+コードZIPの直下は `tasks/`，その中の提出用2ファイルだけを収録する．図と画面はPDFに収め，観察用コピーとWord原稿は手元に保管する．GUIでの圧縮，macOS／GNU/Linux・PowerShellのコマンド例，展開確認の手順は[ガイド第7節](report/README.md#zip)を参照する．
 
 <a id="troubleshooting"></a>
 ## 18．トラブルシューティング
