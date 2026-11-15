@@ -1,0 +1,43 @@
+#group	ID	source	kind	word1_or_codes	word2_or_basic	expected_stdout
+EX	EX1-ENCODING	examples/encoding_observe.s	encoding	0x007302b3|0xfff30293|0x00a30293|0x00832283|0x00532423	add x5,x6,x7|addi x5,x6,0xffffffff|addi x5,x6,10|lw x5,8(x6)|sw x5,8(x6)	-
+EX	EX2-FIELDS	examples/field_extract.s	pair	0x007302b3	0xfff30293	R opcode=51 rd=5 funct3=0 rs1=6 rs2=7 funct7=0\nI opcode=19 rd=5 funct3=0 rs1=6 imm=-1\n
+EX	EX3-ADD	examples/mini_decoder.s	word	0x007302b3	-	add\n
+EX	EX3-SUB	examples/mini_decoder.s	word	0x407302b3	-	sub\n
+EX	EX3-UNKNOWN	examples/mini_decoder.s	word	0x01997db3	-	unknown\n
+EX	EX3-UNKNOWN-ADDI	examples/mini_decoder.s	word	0xfff30293	-	unknown\n
+EX	EX3-UNKNOWN-OR	examples/mini_decoder.s	word	0x011f6bb3	-	unknown\n
+A	A-R-ADD-BASE	tasks/extract_task.s	pair	0x007302b3	0xfff30293	R opcode=51 rd=5 funct3=0 rs1=6 rs2=7 funct7=0\nI opcode=19 rd=5 funct3=0 rs1=6 imm=-1\n
+A	A-R-ADD-RD	tasks/extract_task.s	pair	0x00730433	0x00a30293	R opcode=51 rd=8 funct3=0 rs1=6 rs2=7 funct7=0\nI opcode=19 rd=5 funct3=0 rs1=6 imm=10\n
+A	A-R-SUB-REGS	tasks/extract_task.s	pair	0x41fe09b3	0xfdba0493	R opcode=51 rd=19 funct3=0 rs1=28 rs2=31 funct7=32\nI opcode=19 rd=9 funct3=0 rs1=20 imm=-37\n
+A	A-R-AND-REGS	tasks/extract_task.s	pair	0x01997db3	0x00000f93	R opcode=51 rd=27 funct3=7 rs1=18 rs2=25 funct7=0\nI opcode=19 rd=31 funct3=0 rs1=0 imm=0\n
+A	A-R-OR-REGS	tasks/extract_task.s	pair	0x011f6bb3	0x060b0193	R opcode=51 rd=23 funct3=6 rs1=30 rs2=17 funct7=0\nI opcode=19 rd=3 funct3=0 rs1=22 imm=96\n
+A	A-I-POS	tasks/extract_task.s	pair	0x01888fb3	0x00a30293	R opcode=51 rd=31 funct3=0 rs1=17 rs2=24 funct7=0\nI opcode=19 rd=5 funct3=0 rs1=6 imm=10\n
+A	A-I-NEG	tasks/extract_task.s	pair	0x003ff033	0xfdba0493	R opcode=51 rd=0 funct3=7 rs1=31 rs2=3 funct7=0\nI opcode=19 rd=9 funct3=0 rs1=20 imm=-37\n
+A	A-I-ZERO	tasks/extract_task.s	pair	0x407302b3	0x00000f93	R opcode=51 rd=5 funct3=0 rs1=6 rs2=7 funct7=32\nI opcode=19 rd=31 funct3=0 rs1=0 imm=0\n
+A	A-I-MAX	tasks/extract_task.s	pair	0x01d16833	0x7ffe8913	R opcode=51 rd=16 funct3=6 rs1=2 rs2=29 funct7=0\nI opcode=19 rd=18 funct3=0 rs1=29 imm=2047\n
+A	A-I-MIN	tasks/extract_task.s	pair	0x01888fb3	0x80088f13	R opcode=51 rd=31 funct3=0 rs1=17 rs2=24 funct7=0\nI opcode=19 rd=30 funct3=0 rs1=17 imm=-2048\n
+B	B-ADD-BASE	tasks/decode_task.s	word	0x007302b3	-	add\n
+B	B-ADD-REGS	tasks/decode_task.s	word	0x01888fb3	-	add\n
+B	B-SUB-BASE	tasks/decode_task.s	word	0x407302b3	-	sub\n
+B	B-SUB-REGS	tasks/decode_task.s	word	0x41fe09b3	-	sub\n
+B	B-AND-REGS	tasks/decode_task.s	word	0x01997db3	-	and\n
+B	B-AND-ZERO-RD	tasks/decode_task.s	word	0x003ff033	-	and\n
+B	B-OR-REGS	tasks/decode_task.s	word	0x011f6bb3	-	or\n
+B	B-OR-ALT	tasks/decode_task.s	word	0x01d16833	-	or\n
+B	B-ADDI-POS	tasks/decode_task.s	word	0x00a30293	-	addi\n
+B	B-ADDI-NEG	tasks/decode_task.s	word	0xfff30293	-	addi\n
+B	B-ADDI-ZERO	tasks/decode_task.s	word	0x00000f93	-	addi\n
+B	B-ADDI-MAX	tasks/decode_task.s	word	0x7ffe8913	-	addi\n
+B	B-ADDI-MIN	tasks/decode_task.s	word	0x80088f13	-	addi\n
+B	B-ADDI-REGS	tasks/decode_task.s	word	0x060b0193	-	addi\n
+B	B-UNKNOWN-XOR	tasks/decode_task.s	word	0x002fc633	-	unknown\n
+B	B-UNKNOWN-SLT	tasks/decode_task.s	word	0x0174a2b3	-	unknown\n
+B	B-UNKNOWN-SLLI	tasks/decode_task.s	word	0x01119413	-	unknown\n
+B	B-UNKNOWN-LW	tasks/decode_task.s	word	0x00832283	-	unknown\n
+B	B-UNKNOWN-R-FUNCT	tasks/decode_task.s	word	0x027302b3	-	unknown\n
+B	B-UNKNOWN-R-OR-FUNCT	tasks/decode_task.s	word	0x0243e6b3	-	unknown\n
+B	B-UNKNOWN-R-AND-FUNCT	tasks/decode_task.s	word	0x0369f333	-	unknown\n
+B	B-UNKNOWN-I-FUNCT	tasks/decode_task.s	word	0xfff5e813	-	unknown\n
+B	B-UNKNOWN-SRA	tasks/decode_task.s	word	0x41d153b3	-	unknown\n
+B	B-UNKNOWN-XORI	tasks/decode_task.s	word	0x060dce13	-	unknown\n
+B	B-UNKNOWN-SUB-FUNCT	tasks/decode_task.s	word	0x427302b3	-	unknown\n
