@@ -12,7 +12,7 @@ RARSのText Segmentでアセンブリと32ビット機械語を照合し，シ�
 <a id="connection"></a>
 ## 2．前後の回との関係
 
-第3回では，アセンブリを書いてレジスタや配列の値を変えた．今回は，入力された命令語を `.data` から数値として読み取る．第5～7回のプロセッサシミュレータでは，`rs1` と `rs2` がレジスタの読出し先を，`rd` が書込先を指定する．判定結果に応じてALUの演算と第2入力（レジスタ値または符号拡張した即値）を選ぶ．今回はフィールドの抽出と判定までを実装する．
+第3回では，アセンブリを書いてレジスタや配列の値を変えた．今回は，入力された命令語を `.data` から数値として読み取る．第5～7回のプロセッサシミュレータでは，`rs1` と `rs2` がレジスタの読み出し先を，`rd` が書き込み先を指定する．判定結果に応じてALUの演算と第2入力（レジスタ値または符号拡張した即値）を選ぶ．今回はフィールドの抽出と判定までを実装する．
 
 <a id="tools"></a>
 ## 3．必要なツール
@@ -32,7 +32,7 @@ Windows x64と西8計算機実習室のGNU/LinuxはTAによる実機確認を予
 <a id="clone"></a>
 ## 5．教材の取得・更新
 
-書込み可能なフォルダーで実行する．以降のコマンドはすべて `Makefile` のある教材ルートで使う．
+書き込み可能なフォルダーで実行する．以降のコマンドはすべて `Makefile` のある教材ルートで使う．
 
 ```sh
 git clone https://github.com/compsys-titech/compsys-ex04.git
@@ -52,7 +52,7 @@ make help
 | [examples/mini_decoder.s](examples/mini_decoder.s) | add・sub・unknownを表示する |
 | [tasks/extract_task.s](tasks/extract_task.s)，[tasks/decode_task.s](tasks/decode_task.s) | 課題A・Bの編集対象 |
 | [tests/cases.tsv](tests/cases.tsv) | グループ，検査ID，ソース，入力種別，命令語，期待stdout．`\n` は改行，出力欄の `-` は0バイト |
-| [tests/](tests/) の `*.original.s` | 編集範囲を比較するための配布原本 |
+| [tests/](tests/) の `*.original.s` | 課題の編集範囲を照合するための配布時のソース |
 | [Makefile](Makefile)，[tools/](tools/) | 実行・照合用のスクリプト，環境確認用アセンブリ，RARS同一性確認用の値 |
 | [report/README.md](report/README.md)，[Word雛形](report/ex04-report-template.docx) | 第4回レポートの正式記入ガイドと編集用雛形 |
 | [build/](build/) | 実行ごとの標準出力，診断，dumpなどの一時記録 |
@@ -66,7 +66,7 @@ make help
 <a id="setup"></a>
 ## 8．JavaとRARSの準備
 
-`git --version`，`make --version`，`java -version` で実際の版を確認する．Javaがない場合はOS・CPUに合うTemurinのアーカイブをホームのツール用フォルダーへ展開できる．macOSでは `Contents/Home` の下に `bin/java` がある．管理PCでツールが使えない場合は教員・TAへ相談する．[Temurinのアーカイブ導入手順](https://adoptium.net/installation/archives/)
+`git --version`，`make --version`，`java -version` で実際のバージョンを確認する．Javaがない場合はOS・CPUに合うTemurinのアーカイブをホームのツール用フォルダーへ展開できる．macOSでは `Contents/Home` の下に `bin/java` がある．管理PCでツールが使えない場合は教員・TAへ相談する．[Temurinのアーカイブ導入手順](https://adoptium.net/installation/archives/)
 
 公式ReleaseのAssetsから `rars1_6.jar` を取得し，ホームの `compsys-tools` フォルダーに置く．同名ファイルがあれば先にサイズとハッシュを確認する．使用するJARは **1,860,244バイト**，SHA-256は下記の値である．この値は公式URLから取得したファイルの同一性確認用に計算した．[公式Release](https://github.com/TheThirdOne/rars/releases/tag/v1.6) ・ [公式JAR](https://github.com/TheThirdOne/rars/releases/download/v1.6/rars1_6.jar)
 
@@ -208,9 +208,9 @@ runnerは成功時に0，未完成や出力不一致で1，環境不良で2を�
 | 表示・症状 | 確認すること |
 | --- | --- |
 | `ENV-JAVA`，`ENV-RARS`，`ENV-SHA` | 表示された探索元・パス，Javaの版，公式JARのサイズ・SHAを確認する．誤った環境変数は現在の端末で直す． |
-| `ENV-LOCALE`，`ENV-PREFS` | UnixではシェルをC localeで動かし，Java用にUTF-8 localeを実測して選ぶ．`locale-probes.txt` と診断を教員・TAへ示す．一時ディレクトリの書込み権限も確認する． |
+| `ENV-LOCALE`，`ENV-PREFS` | UnixではシェルをC localeで動かし，Java用にUTF-8 localeを実測して選ぶ．`locale-probes.txt` と診断を教員・TAへ示す．一時ディレクトリの書き込み権限も確認する． |
 | Windowsでスクリプトが起動しない | GNU MakeとWindows PowerShell 5.1の有無を確認する．組織の実行ポリシー等で制限されている場合は，表示されたメッセージを教員・TAへ示す． |
-| `A-SCOPE`／`B-SCOPE` | マーカーの個数・順序・保護行を配布原本と照合する．自分のコードは別に保管する． |
+| `A-SCOPE`／`B-SCOPE` | マーカーの個数・順序・保護行を `tests/*.original.s` と照合する．自分のコードは別に保管する． |
 | `RUN`，`FAIL stdout` | `build/run.*/` の対象IDにある `stderr.txt`（診断）と `stdout.txt`（実出力）を読む．assemble errorと実行時例外を区別し，半角空白，改行，負数の符号も確認する． |
 | 画面と入力が一致しない | AddressとCodeを見分け，複数のソースをまとめてassembleする設定を外す．レジスタ別名と番号の対応を確認する． |
 | 上限到達・dump欠落 | 1回のJava起動に実時間20秒，RARSに100,000命令，出力に約1 MiBの上限がある．終了経路と出力回数を見る．新しい実行のdumpで照合する． |
