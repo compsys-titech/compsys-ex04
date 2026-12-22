@@ -32,8 +32,9 @@ Git，GNU Make 3.81以上，Java 8以上，RARS v1.6，テキストエディタ�
 | macOS 27.3（arm64），GNU Make 3.81，Oracle Java 1.8.0_513，RARS v1.6 | 端末で環境検査，例題，配布時の未完成判定を確認した．Macの画面確認用に同じJavaを別の起動プログラムから呼び出し，RARSで3例題の表示と実行結果も確認した． |
 | Debian GNU/Linux 13.6（x86_64），GNU Make 4.4.1，OpenJDK 21.0.12.1，RARS v1.6 | CLIで例題，未完成課題，隔離した正解・別解，誤実装，異常系，日本語・空白パス，読取り専用HOME，timeout，dump，PIDの後始末を確認した．DebianのGUIは対象外． |
 | 西8計算機実習室のUbuntu | 各 `make` コマンドの実行結果と終了値を確認した． |
+| Windows 11 x64，Windows PowerShell 5.1.26100.9818，Java 21.0.6+7，RARS v1.6 | [確認した教材](https://github.com/compsys-titech/compsys-ex04/tree/46c3d36f30815b94f8116f82eb7bee681af9d67f)では，`make check`（全3件成功），`make examples`（全7件成功），`make clean` の終了値は0だった．配布時の課題A・Bは未完成のため，`make test-a`，`make test-b`，`make test` は想定どおり `UNFINISHED` を表示し，終了値2となった． |
 
-Windows x64での動作確認は今後行う．実行が止まった場合は，[第18節](#troubleshooting)に従って教員・TAに連絡する．
+実行が止まった場合は，[第18節](#troubleshooting)に従って教員・TAに連絡する．
 
 <a id="clone"></a>
 ## 5．教材の取得・更新
