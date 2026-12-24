@@ -1,6 +1,12 @@
-// Windows CLI Preferences provider for RARS. Each process keeps its settings under
-// the two temporary roots passed by run.ps1. The GUI uses the ordinary provider.
-// The runner carries the Java 8 class so that a JRE alone is sufficient.
+// RARS CLI only. Store settings under the two per-run roots. The GUI keeps its
+// normal provider. The precompiled classes let students use a JRE without javac.
+// To rebuild tools/macos/*.b64 from the repository root (Temurin JDK 21, macOS):
+//   out=$(mktemp -d)
+//   javac --release 8 -g:none -d "$out" tools/CliPreferences.java
+//   for c in CliPreferences RunNode; do
+//       base64 -b 76 -i "$out/$c.class" -o "tools/macos/$c.class.b64"
+//   done
+// Windows uses the same source with the separate payload in tools/run.ps1.
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;

@@ -140,6 +140,20 @@ prepare_java_cli_state() {
     java_cli_home=$work_abs/java-home
     java_prefs_user=$work_abs/java-prefs-user
     java_prefs_system=$work_abs/java-prefs-system
+    prefs_factory=java.util.prefs.FileSystemPreferencesFactory
+    if [ "$(uname -s)" = Darwin ]; then
+        # macOS版のJDKにはFileSystemPreferences用のネイティブ処理がない場合がある．
+        # CLIに限り，Java 8対応の保存処理をこの実行のフォルダーへ展開する．
+        prefs_factory=CliPreferences
+        mkdir "$work/cli-classes" || return 2
+        for name in CliPreferences RunNode; do
+            file=$work/cli-classes/$name.class
+            if ! /usr/bin/base64 -D -i "tools/macos/$name.class.b64" -o "$file" || [ ! -s "$file" ]; then
+                printf '[ENV-PREFS] FAIL: cannot load tools/macos/%s.class.b64\n' "$name" >&2
+                return 2
+            fi
+        done
+    fi
     # FileSystemPreferencesが使う下位ディレクトリも作り，初回作成の診断と
     # systemRootがjava.homeへフォールバックすることを防ぐ．
     mkdir -p "$java_cli_home" "$java_prefs_user/.java/.userPrefs" \
@@ -154,7 +168,7 @@ bounded_java_cli() {
     bounded "$cli_dest" "$cli_input" env LC_ALL="$java_locale" LANG="$java_locale" \
         "$java" -Dfile.encoding=UTF-8 -Duser.language=en -Duser.country=US \
         "-Duser.home=$java_cli_home" \
-        -Djava.util.prefs.PreferencesFactory=java.util.prefs.FileSystemPreferencesFactory \
+        "-Djava.util.prefs.PreferencesFactory=$prefs_factory" \
         "-Djava.util.prefs.userRoot=$java_prefs_user" \
         "-Djava.util.prefs.systemRoot=$java_prefs_system" "$@"
     cli_rc=$?
@@ -165,6 +179,17 @@ bounded_java_cli() {
         return 2
     fi
     return 0
+}
+
+bounded_rars_cli() {
+    rars_dest=$1; rars_input=$2; heap_option=$3; shift 3
+    if [ "$prefs_factory" = CliPreferences ]; then
+        set -- -cp "$work/cli-classes:$cli_jar" rars.Launch "$@"
+    else
+        set -- -jar "$jar" "$@"
+    fi
+    if [ -n "$heap_option" ]; then set -- "$heap_option" "$@"; fi
+    bounded_java_cli "$rars_dest" "$rars_input" "$@"
 }
 
 environment() {
@@ -201,7 +226,14 @@ environment() {
     actual=${actual%% *}; expected=$(cat tools/rars.sha256)
     [ "$actual" = "$expected" ] || { printf '[ENV-SHA] FAIL: expected %s; actual %s\n' "$expected" "$actual" >&2; return 2; }
     printf 'RARS v1.6 SHA-256: %s\n' "$actual"
-    if ! bounded_java_cli "$work/rars-version" /dev/null -jar "$jar" h ||
+    if [ "$prefs_factory" = CliPreferences ]; then
+        # JARの絶対パスにクラスパスの区切り文字「:」が含まれてもよいようにする．
+        case "$jar" in
+            *:*|*/\*) cli_jar=$work/rars.jar; ln -s "$jar" "$cli_jar" || return 2;;
+            *) cli_jar=$jar;;
+        esac
+    fi
+    if ! bounded_rars_cli "$work/rars-version" /dev/null '' h ||
        ! grep '^RARS 1\.6  ' "$work/rars-version/stdout.txt" >/dev/null; then
         printf '[ENV-RARS] FAIL: cannot confirm the RARS 1.6 banner\n' >&2; return 2
     fi
@@ -212,7 +244,7 @@ environment() {
 # 呼出しごとの独立した出力先を用い，dumpを再利用しない．
 rars() {
     case_dir=$1; in_file=$2; phase=$3; shift 3
-    if ! bounded_java_cli "$case_dir" "$in_file" -Xmx128m -jar "$jar" nc me ae11 se12 mc Default sm 100000 "$@"; then
+    if ! bounded_rars_cli "$case_dir" "$in_file" -Xmx128m nc me ae11 se12 mc Default sm 100000 "$@"; then
         printf '[RUN] FAIL: %s (exit %s)\n' "$case_dir" "$(cat "$case_dir/exit.txt")" >&2
         [ ! -f "$case_dir/limit.txt" ] || cat "$case_dir/limit.txt" >&2
         head -c 2048 "$case_dir/stderr.txt" >&2; return 1
